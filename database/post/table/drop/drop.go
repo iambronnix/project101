@@ -1,4 +1,4 @@
-package deleteusers
+package drop
 
 import (
 	"fmt"

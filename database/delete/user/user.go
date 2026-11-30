@@ -1,4 +1,4 @@
-package delete
+package usr
 
 import (
 	"database/sql"

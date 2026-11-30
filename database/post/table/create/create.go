@@ -1,4 +1,4 @@
-package createusers
+package create
 
 import (
 	"fmt"

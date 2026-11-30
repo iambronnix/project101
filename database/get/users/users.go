@@ -1,4 +1,4 @@
-package queryusers
+package users
 
 import (
 	"log"

@@ -1,4 +1,4 @@
-package insert
+package user
 
 import(
 	db "project101/database/dbInit"
