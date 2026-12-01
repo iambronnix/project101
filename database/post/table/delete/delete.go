@@ -1,22 +1,23 @@
-package delete 
+package delete
 
 import (
+	"fmt"
 	db "project101/database/dbInit"
 )
 
-func Delete()error{
+func Delete()(error,string){
 	mydb, err := db.Config()
 	if err != nil{
-		return err
+		return err,fmt.Sprintln()
 	}
 	defer mydb.Close()
 	statement := `
 	DELETE FROM users`
 
-	_, err = mydb.Exec(statement)
+	result, err := mydb.Exec(statement)
 	if err !=nil{
-		return err
+		return err,fmt.Sprintln(result)
 	}
-	return nil
+	return nil,fmt.Sprintln(result)
 	
 }
