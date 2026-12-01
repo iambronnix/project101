@@ -2,31 +2,23 @@ package user
 
 import (
 	"encoding/csv"
-	"encoding/json"
 	"fmt"
 	"net/http"
+	"path"
 	gtUser "project101/database/get/user"
 	cipher "project101/handler/hash"
 	"strconv"
+	"strings"
 )
 
-type User struct{
-	UserName,
-	Password string
-}
 
 func UserDetails()http.Handler{
-
-  user := &User{}
-   return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-   //param := r.URL.RawQuery
-     //first decode request
-    if err := json.NewDecoder(r.Body).Decode(user); err != nil{
-      http.Error(w,fmt.Sprintln(err),http.StatusInternalServerError)
-      return 
-     }
+  return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+      //first decode request
+   params := strings.Split(path.Clean(r.URL.RawQuery),"&")
+    
      //persisting to the database
-     cipherText := cipher.HashFunction(user.UserName,user.Password)
+     cipherText := cipher.HashFunction(params[0],params[1])
      
      err,details := gtUser.QueryUser(cipherText) 
      if err != nil{
