@@ -10,8 +10,8 @@ import (
 	"log"
 	"net/http"
 
-	crt "project101/api/createAcc"
-	l "project101/services/login"
+	crt "project101/services/createAcc"
+	l "project101/services/ui"
 	"github.com/briandowns/spinner"
 	"strings"
 	"sync"

@@ -12,7 +12,7 @@ func UsersDetails()http.Handler{
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		err, details := gtusers.QueryUsers()
 		if err != nil{
-			http.Error(w,"Internal Server Error",http.StatusInternalServerError)
+			http.Error(w,fmt.Sprintln(err),http.StatusInternalServerError)
 			return 
 		}
 	  wrt := csv.NewWriter(w)

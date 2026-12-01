@@ -51,7 +51,7 @@ func (h Methods) allowedMethods()string{
 	return strings.Join(a,", ")
 
 }
-func DefaultMethodsHandler() http.Handler{
+func DefaultHandler() http.Handler{
 	return Methods{
 		http.MethodGet: mdw.GetUrlInspector(),
 		http.MethodPost:mdw.PostUrlInspector(),
@@ -64,7 +64,7 @@ func main(){
 	
 	srv := &http.Server{
 		Addr: "localhost:8443",
-		Handler: DefaultMethodsHandler(),
+		Handler: DefaultHandler(),
 		ReadHeaderTimeout: time.Minute,
 	}
 	fmt.Println(srv.Addr)

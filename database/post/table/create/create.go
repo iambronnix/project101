@@ -22,8 +22,9 @@ func NewTable()(error, string){//changed oids
 
 
 rs, createErr := mydb.Exec(createStatement)
+//return query result
 if createErr!=nil{
-	return createErr, fmt.Sprintln()
+	return createErr, fmt.Sprintln(rs)
 }
 return nil,fmt.Sprintln(rs)
 }
