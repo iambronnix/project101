@@ -12,11 +12,14 @@ import (
 )
 
 
-func UserDetails()http.Handler{
+func User()http.Handler{
   return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
       //first decode request
-   params := strings.Split(path.Clean(r.URL.RawQuery),"&")
-    
+   params := strings.Split(path.Clean(r.URL.RawQuery),"=")
+   if len(params) < 2 {
+      http.Error(w,"Bad request",http.StatusBadRequest)
+      return
+   }   
      //persisting to the database
      cipherText := cipher.HashFunction(params[0],params[1])
      
