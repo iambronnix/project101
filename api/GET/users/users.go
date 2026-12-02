@@ -8,7 +8,7 @@ import (
 	"strconv"
 )
 
-func UsersDetails()http.Handler{
+func Users()http.Handler{
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		err, details := gtusers.QueryUsers()
 		if err != nil{
