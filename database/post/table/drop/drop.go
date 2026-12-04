@@ -1,21 +1,21 @@
 package drop
 
 import (
-	"fmt"
+	"database/sql"
 	db "project101/database/dbInit"
 )
 
-func DropTable()(error, string){
+func DropTable()(error, sql.Result){
 	mydb, error := db.Config()
       if error != nil{
-      return error, fmt.Sprintln()
+      return error, nil
       }	
       defer mydb.Close()
 
-      rs, dropErr := mydb.Exec("DROP TABLE users")
+      result, dropErr := mydb.Exec("DROP TABLE users")
       if dropErr != nil{
-       return dropErr, fmt.Sprintln()
+       return dropErr,nil
       }
-      return nil, fmt.Sprintln(rs)
+      return nil, result
 }
 
