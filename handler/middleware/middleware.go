@@ -2,6 +2,7 @@ package middleware
 
 import(
 "net/http"
+chat "project101/api/GET/chat"
 gtusr "project101/api/GET/user"
 gtusrs "project101/api/GET/users"
 pstuser "project101/api/POST/user"
@@ -17,12 +18,17 @@ func GetUrlInspector()http.Handler{
 		urlPath := r.URL.Path
 
 		switch urlPath{
+			case "/chat":
+			chat.Dial()
+			
 			case "/users":
 			//handle endpoint 1
-	        gtusrs.Users().ServeHTTP(w,r)	
+	        gtusrs.Users().ServeHTTP(w,r)
+									
 			//handle endpoint 2	   
 			case "/user/userId":			
 			gtusr.User().ServeHTTP(w,r)
+			
 			//default handler			
 			default:
 			http.Error(w,"invalid Request",http.StatusBadRequest)
@@ -64,15 +70,19 @@ func PutUrlInspector()http.Handler{
 		urlPath := r.URL.Path
 
 		switch urlPath{
-			case "/user":
 			//handle endpoint 1
+			case "/user":
 			w.Write([]byte("/user"))
-			case "/endpoint2":
+			
 			//handle endpoint 2
+			case "/endpoint2":			
 			w.Write([]byte("/endpoint2"))
-			case "/endpoint3":
+
 			//handle endpoint 3
+			case "/endpoint3":
 			w.Write([]byte("/endpoint3"))
+
+			//default handler
 			default:
 			http.Error(w,"Invalid Request",http.StatusBadRequest)
 			return
@@ -85,12 +95,15 @@ func DeleteUrlInspector()http.Handler{
 		urlPath := r.URL.Path
 
 		switch urlPath{
-			case "/user":
 			//handle endpoint 1
+			case "/user":
 		   w.Write([]byte("/user"))
-			case "/endpoint2":
+					
 			//handle endpoint 2
+			case "/endpoint2":
 			w.Write([]byte("/endpoint2"))
+			
+			//default handler
 			default:
 			http.Error(w,"Invalid Request",http.StatusBadRequest)
 			return 

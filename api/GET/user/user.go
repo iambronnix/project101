@@ -1,41 +1,36 @@
 package user
 
 import (
-	"encoding/csv"
+	"bytes"
+	"encoding/json"
 	"fmt"
 	"net/http"
-	"path"
+
 	gtUser "project101/database/get/user"
-	cipher "project101/handler/hash"
-	"strconv"
-	"strings"
+	
 )
 
 
 func User()http.Handler{
   return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
       //first decode request
-   params := strings.Split(path.Clean(r.URL.RawQuery),"=")
-   if len(params) < 2 {
-      http.Error(w,"Bad request",http.StatusBadRequest)
-      return
-   }   
-     //persisting to the database
-     cipherText := cipher.HashFunction(params[0],params[1])
-     
-     err,details := gtUser.QueryUser(cipherText) 
+      buf := new(bytes.Buffer)
+      if err := json.NewDecoder(r.Body).Decode(buf);err!=nil{
+        http.Error(w,fmt.Sprintln(err),http.StatusInternalServerError)
+        return 
+      }
+    
+     //persisting to the database     
+     err,details := gtUser.QueryUser(*buf) 
      if err != nil{
       http.Error(w,fmt.Sprintln(err),http.StatusInternalServerError)
       return 
      }
-     
-     wrt := csv.NewWriter(w)
-     defer wrt.Flush()
-     if err := wrt.Write([]string{strconv.Itoa(details.UserId),details.UserName});err!=nil{
-       http.Error(w,fmt.Sprintln(err),http.StatusInternalServerError)
-       return 
-     }
-     
+
+     if err := json.NewEncoder(w).Encode(details);err!=nil{
+        http.Error(w,fmt.Sprintln(err),http.StatusInternalServerError)
+        return
+     }     
    },
    )
 	

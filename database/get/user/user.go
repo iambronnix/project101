@@ -1,36 +1,51 @@
 package user
 
 import (
+	"bytes"
+	"encoding/json"
 	"log"
 	db "project101/database/dbInit"
+	cipher "project101/handler/hash"
+
 )
 type User struct{
+  UserName,
+  UserHash string
+}
+type Details struct{
 	UserId int
 	UserName string
 }
 
 
-func QueryUser(userHash string)(error,User){ 
+func QueryUser(buf bytes.Buffer)(error,Details){ 
 	log.SetFlags(log.Llongfile)
 	mydb, error := db.Config()
-	user := &User{}
 	if error != nil{
 		log.Fatalf("%v",error)
-		return error,*user
+		return error,Details{}
 	}
 	defer mydb.Close()
+	//handle encoding
+	user := &User{}
+	if err := json.NewEncoder(&buf).Encode(user);err !=nil{
+		return err,Details{}
+	}
+	//handle cryptographic flow
+	cipherText := cipher.HashFunction(user.UserName,user.UserHash)
 	
 	scanner, prepErr := mydb.Prepare("SELECT UserName,ID FROM users WHERE UserHash=$1")
 	if prepErr != nil{
-		return prepErr,*user
+		return prepErr,Details{}
 	}	
- 	if scanErr := scanner.QueryRow(userHash).Scan(&user.UserName,&user.UserId); scanErr!=nil{
-     return scanErr,*user
+	details := &Details{}
+ 	if scanErr := scanner.QueryRow(cipherText).Scan(details.UserName,details.UserId); scanErr!=nil{
+     return scanErr,*details
   }
   err := scanner.Close()
 	if err != nil{
-		return err,*user
+		return err,Details{}
 	}
-    return nil, *user
+    return nil, *details
 	
 }

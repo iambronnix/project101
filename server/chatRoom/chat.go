@@ -1,4 +1,4 @@
-package chat
+package main
 
 import (
 	"bufio"
@@ -13,17 +13,20 @@ var(
 	entering = make(chan client)
 	leaving = make(chan client)
 	messages = make(chan string) //all incoming client messages
-	Addr     = make(chan string,1)
 )
+var wg sync.WaitGroup
+func main(){
+	wg.Add(1)
+	Start(&wg)
+	wg.Wait()
+}
 func Start(wg *sync.WaitGroup){
 	defer wg.Done()
 	
-	listener, err := net.Listen("tcp", "localhost:8000")
+	listener, err := net.Listen("tcp", "localhost:8080")
 	if err != nil{
 		log.Fatal(err)
 	}
-	Addr <- listener.Addr().String()
-	close(Addr)
 	go broadCaster()
 	for {
 		conn, err := listener.Accept()

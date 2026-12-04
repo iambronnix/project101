@@ -1,14 +1,14 @@
 package create
 
 import (
-	"fmt"
+	"database/sql"
 	db "project101/database/dbInit"
 )
 
-func NewTable()(error, string){//changed oids
+func NewTable()(error, sql.Result){//changed oids
 	mydb, err := db.Config()
 	if err != nil {
-		return err, fmt.Sprintln()
+		return err, nil
 	}
 	defer mydb.Close()
 	createStatement := `
@@ -21,12 +21,12 @@ func NewTable()(error, string){//changed oids
 									`
 
 
-rs, createErr := mydb.Exec(createStatement)
+result, createErr := mydb.Exec(createStatement)
 //return query result
 if createErr!=nil{
-	return createErr, fmt.Sprintln(rs)
+	return createErr, nil
 }
-return nil,fmt.Sprintln(rs)
+return nil,result
 }
 
 

@@ -1,14 +1,14 @@
 package delete
 
 import (
-	"fmt"
+	"database/sql"
 	db "project101/database/dbInit"
 )
 
-func Delete()(error,string){
+func Delete()(error,sql.Result){
 	mydb, err := db.Config()
 	if err != nil{
-		return err,fmt.Sprintln()
+		return err,nil
 	}
 	defer mydb.Close()
 	statement := `
@@ -16,8 +16,8 @@ func Delete()(error,string){
 
 	result, err := mydb.Exec(statement)
 	if err !=nil{
-		return err,fmt.Sprintln(result)
+		return err,nil
 	}
-	return nil,fmt.Sprintln(result)
+	return nil,result
 	
 }

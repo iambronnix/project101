@@ -1,26 +1,44 @@
 package user
 
-import(
+import (
+	"bytes"
+	"database/sql"
+	"encoding/json"
 	db "project101/database/dbInit"
+	cipher "project101/handler/hash"
 )
+type User struct{
+	UserName,
+	UserHash string
+}
 
-
-func InsertUser(userName, userHash string)error{
+//inserts new user into the db
+func InsertUser(buf bytes.Buffer)(error,sql.Result){
     mydb,error := db.Config()
     if error != nil{
-    return error
+    return error,nil
     }
     defer mydb.Close()
-	query, prepErr := mydb.Prepare("INSERT INTO USERS(username, userhash) VALUES($1,$2) ")
-	 if prepErr != nil{
-			return prepErr
+    //parse user credentials into user struct
+    user := &User{}
+    if err := json.NewEncoder(&buf).Encode(user);err!= nil{
+     return err,nil
+    }
+
+    //handle crypographic flow
+    cipherText := cipher.HashFunction(user.UserName,user.UserHash)
+    
+    //handler database operations    
+	query, err := mydb.Prepare("INSERT INTO USERS(username, userhash) VALUES($1,$2) ")
+	 if err != nil{
+			return err,nil
 		}
     
-		_, queryErr := query.Exec(userName, userHash)
-		if queryErr!= nil{
-			return queryErr
+		result, err := query.Exec(user.UserName,cipherText)
+		if err != nil{
+			return err,nil
 		}
 
-		return nil
+		return nil,result
 	
 }
