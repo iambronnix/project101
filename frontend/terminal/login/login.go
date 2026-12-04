@@ -9,14 +9,11 @@ import (
 	"io"
 	"log"
 	"net/http"
-
-	crt "project101/services/createAcc"
-	l "project101/services/ui"
+	tui "project101/frontend/terminal"
 	"github.com/briandowns/spinner"
 	"strings"
 	"sync"
 	"time"
-
 	"github.com/gookit/color"
 )
 type User struct{
@@ -32,18 +29,18 @@ type Response struct{
 var (
 	 deadLineErr = errors.New("deadline exceeded")
 )
+const   apiUrl = "http://localhost:8443/user/userId" 
 
 func GetUser()*User{
-	userName, passWord := l.PostUser()
+	detail := tui.Post().Input()
 	return &User{
-		UserName: <-userName,
-		PassWord: <-passWord,
+		UserName: detail.UserName,
+		PassWord: detail.SecretKey,
 	}
 }
 
-
-func (u *User)LoginApi(ctx context.Context,wg *sync.WaitGroup){//logs in an existing user into the system
-     apiUrl := "http://localhost:8443" 
+//logs in an existing user into the system
+func (u *User)LoginAcc(ctx context.Context,wg *sync.WaitGroup){
      log.SetFlags(log.Llongfile)
      defer wg.Done()	
 	buf := new(bytes.Buffer)
@@ -55,7 +52,7 @@ func (u *User)LoginApi(ctx context.Context,wg *sync.WaitGroup){//logs in an exis
 	}
 	
 	
-   req, err := http.NewRequestWithContext(ctx,"CHECKuser",apiUrl,buf)
+   req, err := http.NewRequestWithContext(ctx,http.MethodGet,apiUrl,buf)
    if err != nil{
         Nerr := color.Style{color.BgRed,color.FgBlack.Darken(),color.OpBold}.Sprintf("%v",err)
 		log.Println(Nerr)
@@ -77,7 +74,7 @@ func (u *User)LoginApi(ctx context.Context,wg *sync.WaitGroup){//logs in an exis
      
     if resp.StatusCode == http.StatusOK{
     data,_ := io.ReadAll(resp.Body)
-    fmt.Print(string(data))
+    fmt.Println(string(data))
     return
      }else{
      
@@ -87,15 +84,11 @@ func (u *User)LoginApi(ctx context.Context,wg *sync.WaitGroup){//logs in an exis
         if b{
            s := spinner.New(spinner.CharSets[35],250*time.Millisecond)
            s.Color("green")
-           s.Prefix = color.Style{color.BgBlue,color.FgBlue,color.OpConcealed}.Sprint("Let's Create an Account for you\n")   	
+           s.Prefix = color.Style{color.BgBlue,color.FgBlue,color.OpConcealed}.Sprint("User seems not to exist")   	
            s.Start()
                  time.Sleep(5 *time.Second)
            s.Stop() 
-           //create an account for a new user
-              crt.GetUser().CreateApi(ctx,wg)
-              fmt.Println(color.Style{color.BgBlue,color.FgCyan,color.OpBold}.Sprintf("Account Created Successfully : Login again"))            
-              return
-              
+          return
         }
         Nerr := color.Style{color.BgRed,color.FgBlack.Darken(),color.OpBold}.Sprintf("%v:%s",resp.StatusCode,string(data))
         log.Println(Nerr)      

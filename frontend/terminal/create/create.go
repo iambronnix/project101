@@ -7,29 +7,31 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
-	lgn "project101/services/ui"
+	tui "project101/frontend/terminal"
 	"strconv"
 	"sync"
 )
-const apiUrl = "http://localhost:8443"
+const apiUrl = "http://localhost:8443/user"
 
 type User struct{
 	UserName,
-	SecretKey string
+	PassWord string
 }
 func GetUser()*User{
-	username, secretkey := lgn.PostUser()
+	details := tui.Post().Input()
 	return &User{
-		UserName: <-username,
-		SecretKey: <-secretkey,
+		UserName: details.UserName,
+		PassWord: details.SecretKey,
 		
 	}
 }
 
-func (usr *User)CreateApi(ctx context.Context,wg *sync.WaitGroup){//creates an account for a new user
+//implements GetUser() method
+func (usr *User)CreateAcc(ctx context.Context,wg *sync.WaitGroup){//creates an account for a new user
 //encode user details into a buffer 
-   
+   log.SetFlags(log.Llongfile | log.Ldate |log.Ltime)
     defer wg.Done()
 	buf := new(bytes.Buffer)
 	err := json.NewEncoder(buf).Encode(usr)
@@ -38,7 +40,7 @@ func (usr *User)CreateApi(ctx context.Context,wg *sync.WaitGroup){//creates an a
 		return 
 	}
 //prepare a request
-   req, err := http.NewRequestWithContext(ctx,"CREATEacc",apiUrl,buf)
+   req, err := http.NewRequestWithContext(ctx,http.MethodPost,apiUrl,buf)
    if err != nil{
     fmt.Println(err)
 	return 
@@ -65,7 +67,7 @@ func (usr *User)CreateApi(ctx context.Context,wg *sync.WaitGroup){//creates an a
     resp.Close = true//explicitly close the underlying tcp connection
      }()
      
-    if resp.StatusCode == http.StatusCreated{
+    if resp.StatusCode == http.StatusOK{
        return 
     }
     Nerr := errors.New(strconv.Itoa(resp.StatusCode))
