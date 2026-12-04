@@ -19,10 +19,10 @@ func DeleteTable()http.Handler{
 				return 
 			}
 
-			w.Header().Add(fmt.Sprintln(result),http.StatusText(http.StatusContinue))
+			w.Header().Add(fmt.Sprintln(result),http.StatusText(http.StatusCreated))
 		}
 
-		w.Header().Add("false",http.StatusText(http.StatusBadRequest))
+		w.Header().Add(fmt.Sprintln(r.URL.RawQuery),http.StatusText(http.StatusBadRequest))
 		
 	})
 }
