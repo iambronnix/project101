@@ -1,33 +1,30 @@
 package user
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"net/http"
 	pstUsr "project101/database/post/user"
 )
 
-type userDetails struct{
-	userName,
-	userHash string
-}
-
 func User()http.Handler{
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		user := &userDetails{}
-		
-		if err := json.NewDecoder(r.Body).Decode(user);err != nil{
+		//decode user creds into a buffer
+		buf := new(bytes.Buffer)		
+		if err := json.NewDecoder(r.Body).Decode(buf);err != nil{
 			http.Error(w,fmt.Sprintln(err),http.StatusInternalServerError)
 			return 
 		}
 
-		err := pstUsr.InsertUser(user.userName,user.userHash)
+		//parse user Creds to database end
+		err,result := pstUsr.InsertUser(*buf)
 		if err != nil{
 			http.Error(w,fmt.Sprintln(err),http.StatusInternalServerError)
 			return 
 		}
 
-		w.Header().Add("Inserted Successfully",http.StatusText(http.StatusCreated))
+		w.Header().Add(fmt.Sprintln(result),http.StatusText(http.StatusCreated))
 		
 	},
 	)
