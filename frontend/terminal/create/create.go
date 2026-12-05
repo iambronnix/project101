@@ -10,8 +10,12 @@ import (
 	"log"
 	"net/http"
 	tui "project101/frontend/terminal"
-	"strconv"
+	"strings"
 	"sync"
+	"time"
+
+	"github.com/briandowns/spinner"
+	"github.com/gookit/color"
 )
 const apiUrl = "http://localhost:8443/user"
 
@@ -57,7 +61,7 @@ func (usr *User)CreateAcc(ctx context.Context,wg *sync.WaitGroup){//creates an a
        return 
      }
      defer func(){
-     //drain the contents of the underlying tcp connection
+     //drain the contents of the underlying tcp connection    
      _, err = io.Copy(io.Discard,resp.Body)
      if err != nil{
      fmt.Println(err)
@@ -66,11 +70,30 @@ func (usr *User)CreateAcc(ctx context.Context,wg *sync.WaitGroup){//creates an a
      
     resp.Close = true//explicitly close the underlying tcp connection
      }()
+    data, _ := io.ReadAll(resp.Body)
      
     if resp.StatusCode == http.StatusOK{
+    data, err := io.ReadAll(resp.Body)
+    if err != nil{
+      log.Println(err)
+      return
+    }
+    fmt.Println(string(data))
        return 
     }
-    Nerr := errors.New(strconv.Itoa(resp.StatusCode))
-    fmt.Println(Nerr)	
+    b := strings.Contains(string(data), "pq: duplicate key value violates unique constraint")
+    if b{
+    s := spinner.New(spinner.CharSets[35],250*time.Millisecond)
+    s.Color("green")
+    s.Prefix = color.Style{color.BgBlue,color.FgBlue,color.OpConcealed}.Sprint("User seems to exist")   	
+    s.Start()
+          time.Sleep(5 *time.Second)
+    s.Stop() 
+   return
+    
+    }
+
+    Nerr := color.Style{color.BgRed,color.FgBlack.Darken(),color.OpBold}.Sprintf("%v:%s",resp.StatusCode,string(data))
+    log.Println(Nerr)	
 	
 }

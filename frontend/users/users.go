@@ -3,20 +3,21 @@ package users
 import (
 	"bufio"
 	"context"
-	"encoding/csv"
+	"encoding/json"
 	"errors"
 	"fmt"
-	"html"
 	"io"
 	"log"
 	"net/http"
 	"os"
+	"sync"
 )
 type User struct{
 	UserID int 
 	UserName,
 	UserHash string
 }
+type List []User
 var (
 	input = make(chan string,1)
 	
@@ -30,7 +31,7 @@ func getInput()(error,string){
 	}
 	fmt.Println("Retrieve all Users data(Y/n):")
 	for scanner.Scan(){
-		input <- html.EscapeString(scanner.Text())
+		input <- scanner.Text()
 		break
 	}
 	switch <- input{
@@ -42,7 +43,8 @@ func getInput()(error,string){
 	}
 }
 
-func Users(ctx context.Context, handlerAddr string)error{
+func Users(ctx context.Context, wg *sync.WaitGroup)error{
+	defer wg.Done()
     log.SetFlags(log.Llongfile)
     err,apiUrl := getInput()
     if err != nil{
@@ -65,21 +67,18 @@ func Users(ctx context.Context, handlerAddr string)error{
    }() 
    
    
-  if resp.StatusCode == http.StatusOK {
-      r := csv.NewReader(resp.Body)
-      r.FieldsPerRecord = -1
-      data, err := r.ReadAll()
-      log.Println(data)
-      if err != nil{
-       return err
-      }
-      
-      return nil
+  if resp.StatusCode == http.StatusOK {   
+    list := &List{} 
+    json.NewDecoder(resp.Body).Decode(list)
+    
+   for _, j := range *list{
+      fmt.Println(j)
+   }  
+    return nil
   }
-  log.Println(resp.Header)
-  io.Copy(io.Discard,resp.Body)
- 
-  Nerr := errors.New(resp.Status) 
+data, err := io.ReadAll(resp.Body)
+ io.Copy(io.Discard,resp.Body) 
+  Nerr := errors.New(string(data)) 
   return Nerr  
      
 }
