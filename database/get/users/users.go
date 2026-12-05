@@ -7,8 +7,8 @@ import (
 
 type User struct{
 	UserID int
-	Username,
-	Userhash string
+	UserName,
+	UserHash string
 }
 var Users []User
 
@@ -31,7 +31,7 @@ func QueryUsers()(error,[]User){
 	}
    
 	for rows.Next(){	  
-		rows.Scan(&user.UserID,&user.Username,&user.Userhash)
+		rows.Scan(&user.UserID,&user.UserName,&user.UserHash)
 	    Users = append(Users, *user)		        		
 	}
  		

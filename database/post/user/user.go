@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"database/sql"
 	"encoding/json"
+	"log"
 	db "project101/database/dbInit"
 	cipher "project101/handler/hash"
 )
@@ -31,7 +32,9 @@ func InsertUser(buf bytes.Buffer)(error,sql.Result){
     //handler database operations    
 	query, err := mydb.Prepare("INSERT INTO USERS(username, userhash) VALUES($1,$2) ")
 	 if err != nil{
+			log.Println(err)
 			return err,nil
+			
 		}
     
 		result, err := query.Exec(user.UserName,cipherText)
