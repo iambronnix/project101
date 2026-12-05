@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"log"
 	"net/http"
 	pstUsr "project101/database/post/user"
 )
@@ -20,7 +21,9 @@ func User()http.Handler{
 		//parse user Creds to database end
 		err,result := pstUsr.InsertUser(*buf)
 		if err != nil{
-			http.Error(w,fmt.Sprintln(err),http.StatusInternalServerError)
+			log.Println(err)
+			w.WriteHeader(http.StatusInternalServerError)
+			w.Write([]byte("Internal Server Error"))
 			return 
 		}
 

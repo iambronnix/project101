@@ -4,10 +4,10 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"log"
 	"net/http"
 
 	gtUser "project101/database/get/user"
-	
 )
 
 
@@ -23,7 +23,9 @@ func User()http.Handler{
      //persisting to the database     
      err,details := gtUser.QueryUser(*buf) 
      if err != nil{
-      http.Error(w,fmt.Sprintln(err),http.StatusInternalServerError)
+     log.Println(err)
+     w.WriteHeader(http.StatusInternalServerError)
+	 w.Write([]byte("Internal Server Error")) 
       return 
      }
 

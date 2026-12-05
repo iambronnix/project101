@@ -3,9 +3,9 @@ package users
 import (
 	"encoding/json"
 	"fmt"
+	"log"
 	"net/http"
 	gtusers "project101/database/get/users"
-
 )
 
 func Users()http.Handler{
@@ -13,18 +13,21 @@ func Users()http.Handler{
 		if r.URL.RawQuery == "true"{
 			err, details := gtusers.QueryUsers()
 			if err != nil{
-				http.Error(w,fmt.Sprintln(err),http.StatusInternalServerError)
+				log.Println(err)
+				w.WriteHeader(http.StatusInternalServerError)
+				w.Write([]byte("Internal Server Error"))
 				return 
 			}
         
-         for _,j := range details{
-            if err := json.NewEncoder(w).Encode(j);err != nil{
+        
+            if err := json.NewEncoder(w).Encode(details);err != nil{
                http.Error(w, fmt.Sprintln(err), http.StatusInternalServerError)
               return  
-            }
-         }			
+             }	
+           return 		
 		}	
-	    http.Error(w,fmt.Sprintln(r.URL.RawQuery),http.StatusInternalServerError)	
+ 		w.WriteHeader(http.StatusInternalServerError)
+		w.Write([]byte("Internal Server Error"))	
 	},
 	)
 }
