@@ -2,10 +2,10 @@ package create
 
 import (
 	"fmt"
+	"log"
 	"net/http"
 
 	crtTable "project101/database/post/table/create"
-
 )
 
 func Create()http.Handler{
@@ -14,7 +14,9 @@ func Create()http.Handler{
 	    if r.URL.RawQuery == "true"{
 						err,result := crtTable.NewTable()
 						if err != nil{
-					       http.Error(w,fmt.Sprintln(err),http.StatusInternalServerError)
+					       log.Println(err)
+						   w.WriteHeader(http.StatusInternalServerError)
+						   w.Write([]byte("Internal Server Error"))
 					        return 
 						}
 						w.Header().Add(fmt.Sprintln(result),http.StatusText(http.StatusCreated))

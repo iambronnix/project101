@@ -2,9 +2,9 @@ package drop
 
 import (
 	"fmt"
+	"log"
 	"net/http"
 	dltTable "project101/database/post/table/drop"
-
 )
 
 func Drop()http.Handler{
@@ -13,7 +13,9 @@ func Drop()http.Handler{
 		if r.URL.RawQuery =="true"{
 			err, result := dltTable.DropTable()
 			 if err != nil{
-					http.Error(w,fmt.Sprintln(err),http.StatusInternalServerError)
+					log.Println(err)
+					w.WriteHeader(http.StatusInternalServerError)
+					w.Write([]byte("Internal Server Error"))
 					return 
 				}
 

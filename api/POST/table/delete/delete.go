@@ -2,9 +2,9 @@ package delete
 
 import (
 	"fmt"
+	"log"
 	"net/http"
 	dltTable "project101/database/post/table/delete"
-
 )
 
 func DeleteTable()http.Handler{
@@ -15,8 +15,10 @@ func DeleteTable()http.Handler{
 		if r.URL.RawQuery == "true"{
 			err, result := dltTable.Delete()
 			if err != nil{
-				http.Error(w,fmt.Sprintln(err),http.StatusInternalServerError)
-				return 
+				log.Println(err)
+				w.WriteHeader(http.StatusInternalServerError)
+				w.Write([]byte("Internal Server Error"))
+			   return  
 			}
 
 			w.Header().Add(fmt.Sprintln(result),http.StatusText(http.StatusCreated))
