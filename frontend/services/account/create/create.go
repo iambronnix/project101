@@ -9,7 +9,7 @@ import (
 	"io"
 	"log"
 	"net/http"
-	tui "project101/frontend/terminal"
+	tui "project101/frontend/services/account"
 	"strings"
 	"sync"
 	"time"
