@@ -9,7 +9,7 @@ import (
 	"io"
 	"log"
 	"net/http"
-	tui "project101/frontend/services/account"
+	tui "frontend/services/account"
 	"github.com/briandowns/spinner"
 	"strings"
 	"sync"
