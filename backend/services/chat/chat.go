@@ -50,7 +50,7 @@ func broadCaster(){
 					   cli <- msg
 				    }
 			case cli := <- entering:
-		 clients[cli] = true
+		    clients[cli] = true
 			case cli := <- leaving:
 			delete(clients,cli)
 			close(cli)
