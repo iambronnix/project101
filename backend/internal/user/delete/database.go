@@ -1,11 +1,9 @@
-package usr
+package delete
 
 import (
-	"bytes"
 	"database/sql"
-	"encoding/json"
-	db "api"
-	cipher "api/hash"
+	"backend/internal/common"
+	
 )
 
 type User struct{
@@ -14,20 +12,15 @@ type User struct{
 }
 
 
-func Delete(buf bytes.Buffer)(error, sql.Result){
-	mydb, error := db.Config()
+func (usr User)Delete()(error, sql.Result){
+	mydb, error := common.Config()
 	if error != nil{
 		return error, nil
 	}
 	defer mydb.Close()
 
-	//encode user credentials into user struct
-	user := &User{}
-	if err := json.NewEncoder(&buf).Encode(user);err !=nil{
-		return err,nil
-	}
 	//handle cryptographic flow
-	cipherText := cipher.HashFunction(user.UserName,user.UserHash)	
+	cipherText := common.HashFunction(usr.UserName,usr.UserHash)	
 	statement, err := mydb.Prepare("DELETE  FROM users WHERE userHash = $1")
 	if err != nil{
 		return err, nil
