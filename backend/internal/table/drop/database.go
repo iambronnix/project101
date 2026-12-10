@@ -2,7 +2,7 @@ package drop
 
 import (
 	"database/sql"
-	db "api"
+	db "backend/internal/common"
 )
 
 func DropTable()(error, sql.Result){
