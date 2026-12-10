@@ -2,7 +2,7 @@ package create
 
 import (
 	"database/sql"
-	db "api"
+	db "backend/internal/common"
 )
 
 func NewTable()(error, sql.Result){//changed oids
