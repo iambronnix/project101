@@ -1,33 +1,34 @@
-package user
+package create
 
 import (
-	"bytes"
+
 	"encoding/json"
-	"fmt"
 	"log"
 	"net/http"
-	pstUsr "api/account/post/user/db"
+	
 )
 
-func User()http.Handler{
+func Handler()http.Handler{
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		//decode user creds into a buffer
-		buf := new(bytes.Buffer)		
-		if err := json.NewDecoder(r.Body).Decode(buf);err != nil{
-			http.Error(w,fmt.Sprintln(err),http.StatusInternalServerError)
+		//create an instance of User struct
+		usr := &User{}
+		//decode into usr instance user request
+		if err := json.NewDecoder(r.Body).Decode(usr);err != nil{
+			log.Println(err)
+			http.Error(w,http.StatusText(http.StatusInternalServerError),http.StatusInternalServerError)
 			return 
-		}
+		}		
 
-		//parse user Creds to database end
-		err,result := pstUsr.InsertUser(*buf)
+		//parse user request struct to database code
+		err,result := usr.InsertUser()
 		if err != nil{
 			log.Println(err)
-			w.WriteHeader(http.StatusInternalServerError)
-			w.Write([]byte("Internal Server Error"))
+			http.Error(w,http.StatusText(http.StatusInternalServerError),http.StatusInternalServerError)
 			return 
 		}
 
-		w.Header().Add(fmt.Sprintln(result),http.StatusText(http.StatusCreated))
+	    log.Println(result)
+	    w.WriteHeader(http.StatusAccepted)
 		
 	},
 	)
