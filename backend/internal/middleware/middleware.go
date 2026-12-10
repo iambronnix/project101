@@ -2,6 +2,14 @@ package middleware
 
 import(
 "net/http"
+"backend/internal/table/create"
+"backend/internal/table/delete"
+"backend/internal/table/drop"
+crtusr "backend/internal/user/create"
+dltusr "backend/internal/user/delete"
+rtvusr "backend/internal/user/retrieve"
+uptusr "backend/internal/user/update"
+rtvUsrs "backend/internal/users/retrieve"
 )
 
 
@@ -10,16 +18,13 @@ func GetUrlInspector()http.Handler{
 		urlPath := r.URL.Path
 
 		switch urlPath{
-			case "/chat":
-			
-			
 			case "/users":
 			//handle endpoint 1
-	       
+			rtvUsrs.Handler().ServeHTTP(w,r)		       
 									
 			//handle endpoint 2	   
-			case "/user/userId":			
-		
+			case "/user/userId":
+	        rtvusr.Handler().ServeHTTP(w,r)		
 			
 			//default handler			
 			default:
@@ -35,19 +40,20 @@ func PostUrlInspector()http.Handler{
 
 		switch urlPath{
 			case "/user":
-		  
+			crtusr.Handler().ServeHTTP(w,r)		  
 
 		   //handle endpoint2
 			case "/table/create":
-		
+            create.Handler().ServeHTTP(w,r)		
 				
 			//handle endpoint 3
 			case "/table/delete":
-		   
+			delete.Handler().ServeHTTP(w,r)
+              
 
 		    //handle endpoint 4
-			case "/table/drop":			
-			
+			case "/table/drop":	
+	        drop.Handler().ServeHTTP(w,r)			
 
 			//default handler
 			default:
@@ -64,7 +70,7 @@ func PutUrlInspector()http.Handler{
 		switch urlPath{
 			//handle endpoint 1
 			case "/user":
-			w.Write([]byte("/user"))
+		    uptusr.Handler().ServeHTTP(w,r)
 			
 			//handle endpoint 2
 			case "/endpoint2":			
@@ -89,7 +95,7 @@ func DeleteUrlInspector()http.Handler{
 		switch urlPath{
 			//handle endpoint 1
 			case "/user":
-		   w.Write([]byte("/user"))
+		   dltusr.Handler().ServeHTTP(w,r)
 					
 			//handle endpoint 2
 			case "/endpoint2":
