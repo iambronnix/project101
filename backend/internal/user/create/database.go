@@ -1,12 +1,10 @@
-package user
+package create
 
 import (
-	"bytes"
 	"database/sql"
-	"encoding/json"
 	"log"
-	db "api"
-	cipher "api/hash"
+	"backend/internal/common"
+	
 )
 type User struct{
 	UserName,
@@ -14,20 +12,14 @@ type User struct{
 }
 
 //inserts new user into the db
-func InsertUser(buf bytes.Buffer)(error,sql.Result){
-    mydb,error := db.Config()
+func (usr User)InsertUser()(error,sql.Result){
+    mydb,error := common.Config()
     if error != nil{
     return error,nil
     }
     defer mydb.Close()
-    //parse user credentials into user struct
-    user := &User{}
-    if err := json.NewEncoder(&buf).Encode(user);err!= nil{
-     return err,nil
-    }
-
     //handle crypographic flow
-    cipherText := cipher.HashFunction(user.UserName,user.UserHash)
+    cipherText := common.HashFunction(usr.UserName,usr.UserHash)
     
     //handler database operations    
 	query, err := mydb.Prepare("INSERT INTO USERS(username, userhash) VALUES($1,$2) ")
@@ -37,7 +29,7 @@ func InsertUser(buf bytes.Buffer)(error,sql.Result){
 			
 		}
     
-		result, err := query.Exec(user.UserName,cipherText)
+		result, err := query.Exec(usr.UserName,cipherText)
 		if err != nil{
 			return err,nil
 		}

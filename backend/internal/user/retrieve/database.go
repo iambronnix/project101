@@ -1,11 +1,8 @@
-package user
+package retrieve
 
 import (
-	"bytes"
-	"encoding/json"
 	"log"
-	db "api"
-	cipher "api/hash"
+	"backend/internal/common"
 
 )
 type User struct{
@@ -18,21 +15,17 @@ type Details struct{
 }
 
 
-func QueryUser(buf bytes.Buffer)(error,Details){ 
+func (usr User)QueryUser()(error,Details){ 
 	log.SetFlags(log.Llongfile)
-	mydb, error := db.Config()
+	mydb, error := common.Config()
 	if error != nil{
 		log.Fatalf("%v",error)
 		return error,Details{}
 	}
 	defer mydb.Close()
-	//handle encoding
-	user := &User{}
-	if err := json.NewEncoder(&buf).Encode(user);err !=nil{
-		return err,Details{}
-	}
+
 	//handle cryptographic flow
-	cipherText := cipher.HashFunction(user.UserName,user.UserHash)
+	cipherText := common.HashFunction(usr.UserName,usr.UserHash)
 	
 	scanner, prepErr := mydb.Prepare("SELECT UserName,ID FROM users WHERE UserHash=$1")
 	if prepErr != nil{

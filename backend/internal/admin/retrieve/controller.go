@@ -2,32 +2,31 @@ package users
 
 import (
 	"encoding/json"
-	"fmt"
 	"log"
 	"net/http"
-	gtusers "api/account/get/users/db"
 )
 
-func Users()http.Handler{
+func Handler()http.Handler{
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.RawQuery == "true"{
-			err, details := gtusers.QueryUsers()
+			err, details := QueryUsers()
 			if err != nil{
 				log.Println(err)
-				w.WriteHeader(http.StatusInternalServerError)
-				w.Write([]byte("Internal Server Error"))
+				http.Error(w,http.StatusText(http.StatusInternalServerError),http.StatusInternalServerError)
 				return 
 			}
         
         
             if err := json.NewEncoder(w).Encode(details);err != nil{
-               http.Error(w, fmt.Sprintln(err), http.StatusInternalServerError)
+              log.Println(err)
+              http.Error(w,http.StatusText(http.StatusInternalServerError),http.StatusInternalServerError)
               return  
-             }	
+             }
+            w.WriteHeader(http.StatusAccepted)	
            return 		
 		}	
- 		w.WriteHeader(http.StatusInternalServerError)
-		w.Write([]byte("Internal Server Error"))	
-	},
+		log.Println("Bad Request")
+ 		w.WriteHeader(http.StatusBadRequest)
+		},
 	)
 }

@@ -30,11 +30,8 @@ var(
 )
 
 
-func main(){
-	getNews()
-}
 
-func getNews(){
+func main(){
 	ctx, cancel := context.WithDeadlineCause(context.Background(),time.Now().Add(10*time.Second),timeoutErr)
 	defer cancel()
 

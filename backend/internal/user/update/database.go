@@ -1,26 +1,33 @@
-package user
+package update
 
-import(
-	db "api"
+import (
+	"backend/internal/common"
+	"database/sql"
 )
 
+type User struct{
+	UserName,
+	UserHash string
+}
 
-func UpdatetUser(userName, userHash string)error{
-    mydb,error := db.Config()
+
+func (usr User)UpdatetUser()(error,sql.Result){
+    mydb,error := common.Config()
     if error != nil{
-    return error
+    return error,nil
     }
     defer mydb.Close()
+    cipherText := common.HashFunction(usr.UserName,usr.UserHash)
 	query, prepErr := mydb.Prepare("UPDATE users SET UserHash=$1 WHERE UserName=$2")
 	 if prepErr != nil{
-			return prepErr
+			return prepErr,nil
 		}
 
-		_, queryErr := query.Exec(userHash,userName)
+		result, queryErr := query.Exec(cipherText,usr.UserName)
 		if queryErr!= nil{
-			return queryErr
+			return queryErr,nil
 		}
 
-		return nil
+		return nil,result
 	
 }

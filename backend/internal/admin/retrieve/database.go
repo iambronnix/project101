@@ -2,7 +2,7 @@ package users
 
 import (
 	"log"
-	db "api"
+	db "backend/internal/common"
 )
 
 type User struct{

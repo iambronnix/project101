@@ -1,30 +1,28 @@
 package delete
 
 import (
-	"fmt"
 	"log"
 	"net/http"
-	dltTable "api/table/delete/db"
 )
 
-func DeleteTable()http.Handler{
+func Handler()http.Handler{
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 
 
 		//if "true" param is parsed then proceed to DeleteTable
 		if r.URL.RawQuery == "true"{
-			err, result := dltTable.Delete()
+			err, result := Delete()
 			if err != nil{
 				log.Println(err)
-				w.WriteHeader(http.StatusInternalServerError)
-				w.Write([]byte("Internal Server Error"))
+				http.Error(w,http.StatusText(http.StatusInternalServerError),http.StatusInternalServerError)
 			   return  
 			}
-
-			w.Header().Add(fmt.Sprintln(result),http.StatusText(http.StatusCreated))
+			log.Println(result)
+			w.WriteHeader(http.StatusAccepted)
+			return 
 		}
 
-		w.Header().Add(fmt.Sprintln(r.URL.RawQuery),http.StatusText(http.StatusBadRequest))
-		
+		log.Println("Bad Request")
+		w.WriteHeader(http.StatusBadRequest)
 	})
 }

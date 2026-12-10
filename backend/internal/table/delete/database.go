@@ -2,7 +2,7 @@ package delete
 
 import (
 	"database/sql"
-	db "api"
+	db "backend/internal/common"
 )
 
 func Delete()(error,sql.Result){

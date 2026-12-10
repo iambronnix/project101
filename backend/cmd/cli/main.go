@@ -6,7 +6,7 @@ import (
 	"log"
 	"net"
 	"net/http"
-	mdw "router/middleware"
+	mdw "backend/internal/middleware"
 	"sort"
 	"strings"
 	"time"
@@ -16,6 +16,7 @@ var Addr = make(chan string, 1)
 type Methods map[string]http.Handler
 
 func(h Methods)ServeHTTP(w http.ResponseWriter, r *http.Request){
+	//drain requests body before returning response
 	defer func(r io.ReadCloser){
 		_,_ = io.Copy(io.Discard, r)
 	    _= r.Close()
@@ -39,7 +40,7 @@ func(h Methods)ServeHTTP(w http.ResponseWriter, r *http.Request){
 		}
 }
 
-
+//return supported methods 
 func (h Methods) allowedMethods()string{
 	a := make([]string, 0, len(h))
 

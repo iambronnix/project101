@@ -1,38 +1,38 @@
-package user
+package retrieve
 
 import (
-	"bytes"
 	"encoding/json"
-	"fmt"
 	"log"
 	"net/http"
 
-	gtUser "api/account/get/user/db"
 )
 
 
-func User()http.Handler{
+func Handler()http.Handler{
   return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-      //first decode request
-      buf := new(bytes.Buffer)
-      if err := json.NewDecoder(r.Body).Decode(buf);err!=nil{
-        http.Error(w,fmt.Sprintln(err),http.StatusInternalServerError)
+      //create an instance of User{}
+      usr := &User{}
+      //decode user request
+      if err := json.NewDecoder(r.Body).Decode(usr);err!=nil{
+        log.Println(err)
+        http.Error(w,http.StatusText(http.StatusInternalServerError),http.StatusInternalServerError)
         return 
       }
     
      //persisting to the database     
-     err,details := gtUser.QueryUser(*buf) 
+     err,details := usr.QueryUser()
      if err != nil{
      log.Println(err)
-     w.WriteHeader(http.StatusInternalServerError)
-	 w.Write([]byte("Internal Server Error")) 
+     http.Error(w,http.StatusText(http.StatusInternalServerError),http.StatusInternalServerError)
       return 
      }
 
      if err := json.NewEncoder(w).Encode(details);err!=nil{
-        http.Error(w,fmt.Sprintln(err),http.StatusInternalServerError)
+     log.Println(err)
+        http.Error(w,http.StatusText(http.StatusInternalServerError),http.StatusInternalServerError)
         return
-     }     
+     }
+   log.Println("statusOK")     
    },
    )
 	

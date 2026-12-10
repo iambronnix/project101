@@ -1,27 +1,31 @@
-package user
+package delete
 
 import (
-	"bytes"
 	"encoding/json"
-	"fmt"
+	"log"
 	"net/http"
-  dltUser "api/account/delete/db"
 )
 
-func User()http.Handler{
+func Handler()http.Handler{
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-	   buf := new(bytes.Buffer)
-       if err := json.NewDecoder(r.Body).Decode(buf); err != nil{
-       http.Error(w,fmt.Sprintln(err),http.StatusInternalServerError)
+	   //create an instance of User struct
+	   usr := &User{}
+	  //decode into user struct user request
+       if err := json.NewDecoder(r.Body).Decode(usr); err != nil{
+       log.Println(err)
+       http.Error(w,http.StatusText(http.StatusInternalServerError),http.StatusInternalServerError)
        return 
        }
        //parse to the db user credentials
-      err, result := dltUser.Delete(*buf)
+      err, result := usr.Delete()
       if err != nil{
-      http.Error(w,fmt.Sprintln(err),http.StatusInternalServerError)
+      log.Println(err)
+      http.Error(w,http.StatusText(http.StatusInternalServerError),http.StatusInternalServerError)
       return 
       }
-      w.Header().Add(fmt.Sprintln(result),http.StatusText(http.StatusAccepted))
+      log.Println(result)
+      w.WriteHeader(http.StatusAccepted)
+          
        
 	})
 }
