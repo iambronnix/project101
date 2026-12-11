@@ -13,10 +13,11 @@ const (
 	url4
 	url5
 )
+
 const defaultPingInterval = 10 * time.Second
 var(
 	reqUrl = make(chan string)
-	
+	//map of resource url
 	newsUrl = map[uint8]string{
 	url1 : "https://hn.algolia.com/api/v1/search?query=tech&tags=story",
 	url2 : "https://hn.algolia.com/api/v1/search?tags=front_page",
@@ -39,6 +40,7 @@ func main(){
    done <- struct{}{}
    }()   
    }
+   //send each goroutine a url to fetch news
    go func(){
       for _, k := range newsUrl{
          reqUrl <- k
@@ -46,32 +48,38 @@ func main(){
     close(reqUrl)
    }()
    
+//wait for each gorutine to complete execution   
    <- done
 
   
 }
-	
+
+//used for fetching news 
 func getNews(ctx context.Context, url <-chan string){
+//receive url,initialise the timer to default value 
  Nurl := <- url
  timer := time.NewTimer(defaultPingInterval)
- 
+
+ //
  defer func(){
  if !timer.Stop(){
     <- timer.C
  }
  }()
-
+//code here runs in a infinite loop
 	for {
 		req, err := http.NewRequest(http.MethodGet,Nurl,nil)
 		if err != nil{
-			log.Println(err)
-			continue
+			log.Fatal(err)			
 		}
 		
 		
 		select {
+			//listen from context chan for cancelling
 			case <- ctx.Done():
 			return
+			//listen for timer reset
+			//everytime timer goes off a new request is send 
 			case <- timer.C:
 			_, err := http.DefaultClient.Do(req)
 			if err != nil{
@@ -79,6 +87,7 @@ func getNews(ctx context.Context, url <-chan string){
 			}
 			
 		}
+		//for logs and reseting timer
 		log.Println("reseting timer",time.Now())
 		_ = timer.Reset(defaultPingInterval)
 	}
