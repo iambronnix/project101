@@ -2,104 +2,95 @@ package main
 
 import (
 	"context"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"io"
 	"log"
 	"net/http"
-	"sync"
 	"time"
 )
+
 const (
 	url1 uint8 = iota + 1
-	url2 
+	url2
 	url3
 	url4
 	url5
 )
-var(
-	wg sync.WaitGroup
-	timeoutErr = errors.New("timeOut while fetching news")
-    newsUrl = map[uint8]string{
-	url1 : "https://hn.algolia.com/api/v1/search?query=tech&tags=story",
-	url2 : "https://hn.algolia.com/api/v1/search?tags=front_page",
-	url3 : "https://news.google.com/rss/search?q=technology&hl=en-US&gl=US&ceid=US:en",
-	url4 : "https://news.google.com/rss/search?q=AI+OR+ChatGPT+OR+Google&hl=en-US&gl=US&ceid=US:en&tbs=qdr:d",
-}
+
+const defaultPingInterval = 10 * time.Second
+
+var (
+	reqUrl = make(chan string)
+	//map of resource url
+	newsUrl = map[uint8]string{
+		url1: "https://hn.algolia.com/api/v1/search?query=tech&tags=story",
+		url2: "https://hn.algolia.com/api/v1/search?tags=front_page",
+		url3: "https://news.google.com/rss/search?q=technology&hl=en-US&gl=US&ceid=US:en",
+		url4: "https://news.google.com/rss/search?q=AI+OR+ChatGPT+OR+Google&hl=en-US&gl=US&ceid=US:en&tbs=qdr:d",
+	}
 )
 
+func main() {
+	log.SetFlags(log.Llongfile)
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan struct{})
+	defer func() {
+		cancel()
+	}()
 
-
-func main(){
-	ctx, cancel := context.WithDeadlineCause(context.Background(),time.Now().Add(10*time.Second),timeoutErr)
-	defer cancel()
-
-	urlSend := func(ctx context.Context,response chan http.Response,nUrl string, wg *sync.WaitGroup){
-
-         req, err := http.NewRequestWithContext(ctx,http.MethodGet,nUrl,nil)	
-          if err != nil{
-               log.Println(err)
-              return
-          }	
-
-          resp, err := http.DefaultClient.Do(req)
-          if err != nil{
-               log.Println(err)
-              return
-          }
-          defer func(){
-            close(response)
-            wg.Done()
-          }()
-          
-         select{
-          case <- ctx.Done():
-          close(response)
-          case response <- *resp:
-         }
-          
+	//spin up a couple of getNews() workers
+	for i := 1; i <= 4; i++ {
+		go func() {
+			getNews(ctx, reqUrl)
+			done <- struct{}{}
+		}()
 	}
+	//send each goroutine a url to fetch news
+	go func() {
+		for _, k := range newsUrl {
+			reqUrl <- k
+		}
+		close(reqUrl)
+	}()
 
-	urlRecv := func(response chan http.Response,id int, wg *sync.WaitGroup){
-		  fmt.Print(id)	
-           buf := make([]byte, uint32(1<<20))
-			resp := <-response
-			
-			defer func(){
-				io.Copy(io.Discard,resp.Body)
-				resp.Close = true
-				wg.Done()
-			}()
+	//wait for each gorutine to complete execution
+	<-done
 
-			if resp.Body != nil{
-			   err := json.NewDecoder(resp.Body).Decode(&buf)
-				if err != nil{
-					return
-				}
-				data, _ :=io.ReadAll(resp.Body)
-				fmt.Print(string(data))
-				//os.WriteFile("/home/iambronnix/project101/server/news/java.txt",buf,0644)
-				fmt.Printf("id : %v is done writing response", id)
+}
+
+// used for fetching news
+func getNews(ctx context.Context, url <-chan string) {
+	//receive url,initialise the timer to default value
+	Nurl := <-url
+	timer := time.NewTimer(defaultPingInterval)
+
+	//
+	defer func() {
+		if !timer.Stop() {
+			<-timer.C
+		}
+	}()
+	//code here runs in a infinite loop
+	for {
+		req, err := http.NewRequest(http.MethodGet, Nurl, nil)
+		if err != nil {
+			log.Fatal(err)
+		}
+
+		select {
+		//listen from context chan for cancelling
+		case <-ctx.Done():
+			return
+		//listen for timer reset
+		//everytime timer goes off a new request is send
+		case <-timer.C:
+			_, err := http.DefaultClient.Do(req)
+			if err != nil {
+				log.Println(err)
 			}
-				     
-		
-	}
-	
 
-	resp := make(chan http.Response)
-
-	for j, k := range newsUrl{
-		wg.Add(1)
-		go urlSend(ctx,resp,k,&wg)
-		fmt.Printf("fetching %v:%v\n",j,k)
+		}
+		//for logs and reseting timer
+		log.Println("reseting timer", time.Now())
+		_ = timer.Reset(defaultPingInterval)
 	}
-	
-    for i :=0; i<=8; i++{
-    fmt.Print(i)
-      wg.Add(1)
-      go urlRecv(resp,i, &wg)      
-    }
-	wg.Wait()
-	fmt.Print("done...good job buddy")
-}                                                                                                                                                                            
+
+}

@@ -1,4 +1,4 @@
-package main
+package cli_test
 
 import (
 	"fmt"
@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"testing"
 	"time"
+
 )
 type User struct{
 	userName,
@@ -16,7 +17,7 @@ type User struct{
 func TestHttpHandler(t *testing.T){
 	srv := &http.Server{
 		Addr: "localhost:8443",
-		Handler: http.TimeoutHandler(DefaultHandler(),2 *time.Minute,""),
+		Handler: http.TimeoutHandler(http.DefaultServeMux,2 *time.Minute,""),
 		IdleTimeout: 5 *time.Minute,
 		ReadHeaderTimeout: time.Minute,
 	}
