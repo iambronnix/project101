@@ -2,12 +2,8 @@ package main
 
 import (
 	"context"
-	"errors"
-	"io"
 	"log"
-	"net"
 	"net/http"
-	"sync"
 	"time"
 )
 const (
@@ -17,13 +13,11 @@ const (
 	url4
 	url5
 )
+const defaultPingInterval = 10 * time.Second
 var(
-	wg = &sync.WaitGroup{}
-	resp = make(chan http.Response)
 	reqUrl = make(chan string)
-	timeoutErr = errors.New("timeOut while fetching news")
-	//map of news destination urls
-    newsUrl = map[uint8]string{
+	
+	newsUrl = map[uint8]string{
 	url1 : "https://hn.algolia.com/api/v1/search?query=tech&tags=story",
 	url2 : "https://hn.algolia.com/api/v1/search?tags=front_page",
 	url3 : "https://news.google.com/rss/search?q=technology&hl=en-US&gl=US&ceid=US:en",
@@ -31,15 +25,19 @@ var(
 }
 )
 func main(){
-	ctx, cancel := context.WithDeadlineCause(context.Background(),time.Now().Add(10*time.Second),timeoutErr)
-	defer cancel()
-   
+	log.SetFlags(log.Llongfile)
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan struct{})
+	defer func(){
+		cancel()
+	}()
+ 
    //spin up a couple of getNews() workers
    for i := 1; i <=4; i++{
-   wg.Add(1)
-   go getNews(ctx,reqUrl,resp,wg)
-  
-   
+   go func(){
+   getNews(ctx,reqUrl)
+   done <- struct{}{}
+   }()   
    }
    go func(){
       for _, k := range newsUrl{
@@ -47,59 +45,44 @@ func main(){
      }
     close(reqUrl)
    }()
+   
+   <- done
 
-   go func(){
-   wg.Wait()
-   close(resp)
-   }()
-
-  //listen for news readers
-	listener,err := net.Listen("tcp","localhost:8088")
-	if err != nil{
-		log.Fatal(err)
-	}
+  
+}
 	
+func getNews(ctx context.Context, url <-chan string){
+ Nurl := <- url
+ timer := time.NewTimer(defaultPingInterval)
+ 
+ defer func(){
+ if !timer.Stop(){
+    <- timer.C
+ }
+ }()
+
 	for {
-		conn, err := listener.Accept()
+		req, err := http.NewRequest(http.MethodGet,Nurl,nil)
 		if err != nil{
 			log.Println(err)
-			conn.Close()
-			return
+			continue
 		}
-		//news reader
-	go func(){
-	    for info := range resp{
-			data,_ := io.ReadAll(info.Body)
-			conn.Write(data)
-		}
-	}()
 		
+		
+		select {
+			case <- ctx.Done():
+			return
+			case <- timer.C:
+			_, err := http.DefaultClient.Do(req)
+			if err != nil{
+				log.Println(err)
+			}
+			
+		}
+		log.Println("reseting timer",time.Now())
+		_ = timer.Reset(defaultPingInterval)
 	}
-}
 
-	
-func getNews(ctx context.Context, url <-chan string,response chan<- http.Response, wg *sync.WaitGroup){
-	defer func(){
-		wg.Done()		
-	}()
-          req, err := http.NewRequestWithContext(ctx,http.MethodGet,<-url,nil)	
-          if err != nil{
-               log.Println(err)
-              return
-          }	
-
-          resp, err := http.DefaultClient.Do(req)
-          if err != nil{
-               log.Println(err)
-              return
-          }
-            
-        //wait for either deadline or response       
-         select{
-          case <- ctx.Done():
-          case response <- *resp:
-          
-         }
          
 }
                                                                                                                                                                           
