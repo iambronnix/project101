@@ -29,7 +29,7 @@ jobs:
             ${{ runner.os }}-go-
             
       - name: Get dependencies
-        run: go mod init my-module-name # Remember to change this!
+        run: go mod init go.mod 
         
       - name: Test
         run: go test -v ./...
