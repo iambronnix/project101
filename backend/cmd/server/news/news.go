@@ -2,8 +2,10 @@ package main
 
 import (
 	"context"
+	"io"
 	"log"
 	"net/http"
+	"os"
 	"time"
 )
 
@@ -19,12 +21,19 @@ const defaultPingInterval = 10 * time.Second
 
 var (
 	reqUrl = make(chan string)
+	response = make(chan string)
 	//map of resource url
 	newsUrl = map[uint8]string{
-		url1: "https://hn.algolia.com/api/v1/search?query=tech&tags=story",
-		url2: "https://hn.algolia.com/api/v1/search?tags=front_page",
-		url3: "https://news.google.com/rss/search?q=technology&hl=en-US&gl=US&ceid=US:en",
-		url4: "https://news.google.com/rss/search?q=AI+OR+ChatGPT+OR+Google&hl=en-US&gl=US&ceid=US:en&tbs=qdr:d",
+		url1: "https://news.ycombinator.com/rss",
+		url2: "https://techcrunch.com/feed/",
+		url3: "https://www.techmeme.com/feed.xml",
+		url4: "https://dev.to/feed",
+	}
+	newsFile = []string{
+		"/home/iambronnix/project101/backend/cmd/server/news/files/text.html",
+		"/home/iambronnix/project101/backend/cmd/server/news/files/text1.html",
+		"/home/iambronnix/project101/backend/cmd/server/news/files/text2.html",
+		"/home/iambronnix/project101/backend/cmd/server/news/files/text3.html",
 	}
 )
 
@@ -39,7 +48,7 @@ func main() {
 	//spin up a couple of getNews() workers
 	for i := 1; i <= 4; i++ {
 		go func() {
-			getNews(ctx, reqUrl)
+			getNews(ctx, reqUrl,response)
 			done <- struct{}{}
 		}()
 	}
@@ -51,16 +60,24 @@ func main() {
 		close(reqUrl)
 	}()
 
+	go func(){
+		for _,j := range newsFile{
+		response <- j	
+		}
+		close(response)
+		
+	}()
 	//wait for each gorutine to complete execution
 	<-done
 
 }
 
 // used for fetching news
-func getNews(ctx context.Context, url <-chan string) {
+func getNews(ctx context.Context,url <-chan string, response <-chan string) {
 	//receive url,initialise the timer to default value
+	fileAdrr := <- response
 	Nurl := <-url
-	timer := time.NewTimer(defaultPingInterval)
+ 	timer := time.NewTimer(defaultPingInterval)
 
 	//
 	defer func() {
@@ -82,11 +99,13 @@ func getNews(ctx context.Context, url <-chan string) {
 		//listen for timer reset
 		//everytime timer goes off a new request is send
 		case <-timer.C:
-			_, err := http.DefaultClient.Do(req)
+			resp, err := http.DefaultClient.Do(req)
 			if err != nil {
 				log.Println(err)
 			}
-
+			data, _ := io.ReadAll(resp.Body)
+            os.WriteFile(fileAdrr,data,0666)			
+		
 		}
 		//for logs and reseting timer
 		log.Println("reseting timer", time.Now())
